@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KaDig - Kantin Digital Raihan</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍱</text></svg>">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: linear-gradient(rgba(36, 7, 7, 0.8), rgba(0, 0, 0, 0.9)), 
+                              url('img/KaDig.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #1f2937;
+        }
+
+        .hidden-section { display: none; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); }
+        .modal-bg { background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); }
+        
+        /* PIN Dots */
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #ef4444; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .pin-dot.filled { background-color: #ef4444; transform: scale(1.2); box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+
+        /* Loader */
+        #loader {
+            display: none; position: fixed; inset: 0; background: #000; z-index: 9999;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+        .spinner {
+            width: 60px; height: 60px; border: 6px solid rgba(255,255,255,0.1);
+            border-top: 6px solid #ef4444; border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Custom Scrollbar for Chat */
+        #chatBox::-webkit-scrollbar { width: 4px; }
+        #chatBox::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 10px; }
+
+        /* Mobile Optimization */
+        @media (max-width: 640px) {
+            .menu-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p class="mt-4 text-white font-black italic tracking-[0.2em] uppercase text-[10px]">Processing KaDig...</p>
+    </div>
+
+    <nav id="mainNav" class="bg-red-600 p-4 text-white shadow-2xl sticky top-0 z-50 hidden-section">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="showSection('homeAfterLogin')">
+                <span class="text-2xl">🍱</span>
+                <h1 class="text-2xl font-black italic tracking-tighter">KaDig</h1>
+            </div>
+            <ul class="flex space-x-5 font-bold text-sm items-center">
+                <li><button onclick="showSection('menu')" class="hover:text-red-200 transition">Menu</button></li>
+                <li class="relative">
+                    <button onclick="showSection('cart')" class="hover:text-red-200 transition flex items-center">
+                        🛒 <span id="cartBadge" class="ml-1 bg-white text-red-600 px-2 py-0.5 rounded-full text-[10px] font-black">0</span>
+                    </button>
+                </li>
+                <li><button onclick="logout()" class="bg-black/20 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase hover:bg-black/40 transition">Logout</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-6 p-4 pb-24">
+
+        <section id="login" class="content-section max-w-md mx-auto py-12">
+            <div class="glass-card p-10 rounded-[40px] shadow-2xl border-b-[12px] border-red-600 text-center">
+                <div class="w-20 h-20 bg-red-600 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg transform rotate-3">
+                    <span class="text-4xl">🍱</span>
+                </div>
+                <h1 class="text-4xl font-black text-gray-800 italic mb-1">Welcome!</h1>
+                <p class="text-gray-400 uppercase tracking-widest text-[9px] font-black mb-10 text-red-600">Kantin Digital Raihan v2.5</p>
+                
+                <form id="loginForm" class="space-y-4">
+                    <div class="text-left">
+                        <label class="text-[10px] font-black text-gray-400 ml-4 uppercase">Name</label>
+                        <input type="Name" id="emailInput" class="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl outline-none focus:border-red-500 focus:bg-white transition" placeholder="Masukan Nama" required>
+                    </div>
+                    <div class="text-left">
+                        <label class="text-[10px] font-black text-gray-400 ml-4 uppercase">Password</label>
+                        <input type="password" id="passInput" class="w-full p-4 bg-gray-50 border-2 border-transparent rounded-2xl outline-none focus:border-red-500 focus:bg-white transition" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="w-full bg-red-600 text-white py-5 rounded-2xl font-black uppercase shadow-xl hover:bg-red-700 active:scale-95 transition-all duration-200">Sign In</button>
+                </form>
+                <div class="mt-8 pt-6 border-t border-gray-100">
+                    <p class="text-[10px] text-gray-400 font-bold uppercase mb-2">Multi-Account Access:</p>
+                    <div class="flex justify-center space-x-2">
+                        <span class="bg-gray-100 px-2 py-1 rounded text-[8px] font-black text-gray-500 italic">admin@gmail.com</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded text-[8px] font-black text-gray-500 italic">user@gmail.com</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="homeAfterLogin" class="content-section hidden-section">
+            <div class="glass-card p-8 rounded-[40px] shadow-2xl border-2 border-white/50">
+                <div class="flex justify-between items-start mb-10">
+                    <div class="text-left">
+                        <p class="text-[10px] font-black text-red-600 uppercase tracking-widest">Selamat Datang,</p>
+                        <h2 class="text-4xl font-black text-gray-800"><span id="userNameDisplay">User</span>!</h2>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-2xl text-red-600 font-black text-xs">
+                        ID: #00293
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div onclick="showSection('menu')" class="bg-red-600 p-8 rounded-3xl text-white cursor-pointer hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 shadow-xl group">
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">🍱</div>
+                        <p class="font-black text-xs uppercase tracking-tighter">Buka Menu</p>
+                    </div>
+                    <div onclick="showSection('analytics')" class="bg-white p-8 rounded-3xl border-2 border-gray-100 cursor-pointer hover:border-red-500 transition-all duration-300 shadow-sm group">
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">💳</div>
+                        <p class="font-black text-xs uppercase text-gray-400 tracking-tighter">Ka-Pay Wallet</p>
+                    </div>
+                    <div onclick="showSection('community')" class="bg-white p-8 rounded-3xl border-2 border-gray-100 cursor-pointer hover:border-red-500 transition-all duration-300 shadow-sm group">
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">💬</div>
+                        <p class="font-black text-xs uppercase text-gray-400 tracking-tighter">Community Hub</p>
+                    </div>
+                    <div onclick="showSection('orders')" class="bg-white p-8 rounded-3xl border-2 border-gray-100 cursor-pointer hover:border-red-500 transition-all duration-300 shadow-sm group">
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">📜</div>
+                        <p class="font-black text-xs uppercase text-gray-400 tracking-tighter">Riwayat Transaksi</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="analytics" class="content-section hidden-section max-w-2xl mx-auto">
+            <button onclick="showSection('homeAfterLogin')" class="mb-6 text-white font-black uppercase text-xs flex items-center bg-black/20 px-4 py-2 rounded-full hover:bg-black/40 transition">← Back to Dashboard</button>
+            <div class="glass-card p-8 rounded-[40px] shadow-2xl">
+                <h2 class="text-2xl font-black mb-8 text-gray-800 italic uppercase">Ka-Pay Wallet</h2>
+                
+                <div class="bg-gradient-to-br from-red-600 via-red-700 to-black p-8 rounded-[32px] text-white mb-8 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 text-[150px] opacity-10 font-black">PAY</div>
+                    <p class="text-[10px] uppercase opacity-70 font-black tracking-[0.3em] mb-1">Available Balance</p>
+                    <h3 id="saldoDisplay" class="text-5xl font-black">Rp 150.000</h3>
+                    
+                    <div class="mt-10 flex space-x-3">
+                        <button onclick="openTopupChoice()" class="bg-white text-red-700 px-6 py-3 rounded-2xl text-[10px] font-black uppercase shadow-lg hover:bg-gray-100 active:scale-95 transition">Top Up Saldo</button>
+                        <button onclick="alert('Fitur Transfer Segera Hadir!')" class="bg-white/20 px-6 py-3 rounded-2xl text-[10px] font-black uppercase hover:bg-white/30 transition">Transfer</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 p-6 rounded-[24px] border border-gray-100 text-center">
+                        <p class="text-[9px] text-gray-400 font-black uppercase mb-1">Total Spent</p>
+                        <p id="statsTotal" class="text-2xl font-black text-red-600">Rp 0</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-[24px] border border-gray-100 text-center">
+                        <p class="text-[9px] text-gray-400 font-black uppercase mb-1">Items Bought</p>
+                        <p id="statsItems" class="text-2xl font-black text-gray-800">0</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="menu" class="content-section hidden-section">
+            <div class="flex justify-between items-center mb-8">
+                <button onclick="showSection('homeAfterLogin')" class="text-white font-black uppercase text-xs flex items-center bg-black/20 px-4 py-2 rounded-full">← Back</button>
+                <div class="text-right">
+                    <p class="text-white font-black italic text-xl uppercase tracking-tighter">Food Court</p>
+                    <p class="text-red-300 text-[10px] font-black uppercase tracking-widest">Digital Order System</p>
+                </div>
+            </div>
+            
+            <div id="fullMenuList" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                </div>
+        </section>
+
+        <section id="cart" class="content-section hidden-section max-w-2xl mx-auto">
+            <button onclick="showSection('menu')" class="mb-6 text-white font-black uppercase text-xs flex items-center bg-black/20 px-4 py-2 rounded-full">← Add More Items</button>
+            <div class="glass-card p-8 rounded-[40px] shadow-2xl">
+                <h2 class="text-3xl font-black mb-8 text-gray-800 italic uppercase italic underline decoration-red-600 decoration-4">Your Cart</h2>
+                
+                <div id="cartItems" class="space-y-4 mb-8">
+                    </div>
+
+                <div class="border-t-2 border-dashed pt-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="font-black text-gray-400 uppercase text-xs tracking-widest">Order Summary</span>
+                        <span id="totalPrice" class="text-3xl font-black text-red-600 tracking-tighter">Rp 0</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="handleCheckout('SALDO')" class="w-full bg-red-600 text-white p-6 rounded-3xl flex justify-between items-center shadow-2xl hover:bg-red-700 transition active:scale-[0.98]">
+                            <div class="text-left">
+                                <p class="text-[9px] uppercase font-black opacity-70">Pay with Ka-Pay Wallet</p>
+                                <p id="checkoutSaldoDisplay" class="font-black text-lg">Balance: Rp 150.000</p>
+                            </div>
+                            <span class="text-2xl">💳</span>
+                        </button>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="handleCheckout('COD')" class="bg-gray-100 p-5 rounded-3xl font-black text-xs uppercase hover:bg-gray-200 transition">📦 Cash on Delivery</button>
+                            <button onclick="handleCheckout('QRIS')" class="bg-gray-100 p-5 rounded-3xl font-black text-xs uppercase hover:bg-gray-200 transition">📸 Scan QRIS</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="orders" class="content-section hidden-section max-w-2xl mx-auto">
+            <button onclick="showSection('homeAfterLogin')" class="mb-6 text-white font-black uppercase text-xs flex items-center bg-black/20 px-4 py-2 rounded-full">← Back</button>
+            <div class="glass-card p-8 rounded-[40px] shadow-2xl">
+                <h2 class="text-3xl font-black mb-8 text-gray-800 italic uppercase">Order History</h2>
+                <div id="orderHistory" class="space-y-4">
+                    </div>
+            </div>
+        </section>
+
+        <section id="community" class="content-section hidden-section max-w-2xl mx-auto">
+            <button onclick="showSection('homeAfterLogin')" class="mb-6 text-white font-black uppercase text-xs flex items-center bg-black/20 px-4 py-2 rounded-full">← Back</button>
+            <div class="glass-card p-6 rounded-[40px] shadow-2xl flex flex-col h-[600px]">
+                <div class="flex bg-gray-100 p-1.5 rounded-2xl mb-6 font-black text-[10px] uppercase">
+                    <button onclick="switchTab('reviews')" id="btnTabReviews" class="flex-1 py-3 rounded-xl bg-white shadow-sm transition-all duration-300">Reviews</button>
+                    <button onclick="switchTab('chat')" id="btnTabChat" class="flex-1 py-3 rounded-xl text-gray-400 transition-all duration-300">Admin Chat</button>
+                </div>
+
+                <div id="tabReviews" class="flex-1 overflow-y-auto pr-2 space-y-4">
+                    <div class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-3 text-red-100 text-4xl font-black">"</div>
+                        <p class="font-black text-red-600 text-xs mb-1">Budi Setiadi</p>
+                        <p class="text-sm italic text-gray-600">"Nasi Gorengnya juara banget, pedesnya pas dan porsinya mengenyangkan! ⭐⭐⭐⭐⭐"</p>
+                        <p class="text-[8px] text-gray-300 mt-2 font-black uppercase">2 Menit yang lalu</p>
+                    </div>
+                    </div>
+
+                <div id="tabChat" class="hidden flex flex-col h-full overflow-hidden">
+                    <div id="chatBox" class="flex-1 overflow-y-auto p-4 bg-gray-50 rounded-[28px] border-2 border-gray-100 mb-4 flex flex-col space-y-3 shadow-inner">
+                        <div class="bg-white p-3 rounded-2xl rounded-bl-none self-start border border-gray-100 max-w-[80%] shadow-sm">
+                            <p class="text-[10px] font-black text-red-600 uppercase mb-1">Admin KaDig</p>
+                            <p class="text-xs">Halo! Ada yang bisa kami bantu seputar pesanan kamu?</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 p-2 bg-white rounded-3xl border-2 border-red-500 shadow-xl mb-2">
+                        <input type="text" id="chatInput" placeholder="Tulis pesan..." class="flex-1 p-3 outline-none text-sm bg-transparent font-medium">
+                        <button onclick="sendMessage()" class="bg-red-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center hover:bg-red-700 transition active:scale-90">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12h14M12 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-[8px] text-center text-gray-400 font-bold uppercase tracking-widest">Secure Chat encrypted</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="qtyModal" class="fixed inset-0 modal-bg z-[250] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[40px] p-10 shadow-2xl text-center transform scale-110">
+            <h3 id="qtyFoodName" class="text-2xl font-black text-gray-800 mb-1 uppercase italic tracking-tighter">Menu Name</h3>
+            <p id="qtyFoodPrice" class="text-red-600 font-black mb-8 italic">Rp 0</p>
+            
+            <div class="flex items-center justify-center space-x-8 mb-10">
+                <button onclick="changeQty(-1)" class="w-14 h-14 rounded-2xl bg-gray-100 font-black text-2xl hover:bg-gray-200 transition">-</button>
+                <span id="qtyNumber" class="text-5xl font-black text-gray-800">1</span>
+                <button onclick="changeQty(1)" class="w-14 h-14 rounded-2xl bg-red-600 text-white font-black text-2xl hover:bg-red-700 transition shadow-lg">+</button>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="confirmAddToCart(true)" class="w-full bg-red-600 text-white py-5 rounded-2xl font-black uppercase shadow-2xl hover:bg-red-700 active:scale-95 transition-all text-sm">🚀 Langsung Beli</button>
+                <button onclick="confirmAddToCart(false)" class="w-full bg-gray-100 text-gray-800 py-4 rounded-2xl font-black uppercase hover:bg-gray-200 transition text-[10px]">🛒 Masukkan Keranjang</button>
+                <button onclick="closeModal('qtyModal')" class="mt-4 text-gray-400 font-black text-[9px] uppercase tracking-widest hover:text-red-600 transition">Cancel Order</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="qrisImageModal" class="fixed inset-0 modal-bg z-[300] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[40px] p-8 shadow-2xl text-center">
+            <h3 class="text-xl font-black text-gray-800 mb-2 uppercase italic tracking-tighter">Scan QRIS KaDig</h3>
+            <p class="text-[9px] text-gray-400 font-black uppercase mb-6 tracking-widest">Silakan Scan & Selesaikan Pembayaran</p>
+            
+            <div class="bg-white p-6 rounded-[32px] mb-8 border-4 border-gray-50 shadow-inner flex justify-center">
+                <img src="img/Qris.jpg" alt="QRIS Code" class="w-56 h-56 object-contain">
+            </div>
+
+            <button onclick="confirmQrisPayment()" class="w-full bg-red-600 text-white py-4 rounded-2xl font-black uppercase shadow-xl hover:bg-red-700 transition">Selesai Bayar</button>
+            <button onclick="closeModal('qrisImageModal')" class="w-full mt-4 py-2 text-gray-400 font-bold text-xs uppercase">Batal</button>
+        </div>
+    </div>
+
+    <div id="topupChoiceModal" class="fixed inset-0 modal-bg z-[280] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-[40px] p-8 shadow-2xl">
+            <h3 class="text-2xl font-black text-gray-800 mb-6 uppercase italic">Isi Saldo Ka-Pay</h3>
+            <div class="mb-6">
+                <label class="text-[10px] font-black text-gray-400 uppercase ml-2">Nominal Top Up</label>
+                <input type="number" id="topupAmountInput" class="w-full p-5 bg-gray-50 border-2 border-transparent rounded-2xl font-black text-xl outline-none focus:border-red-500 transition" placeholder="Rp 0">
+                <p class="text-[8px] text-gray-400 mt-2 font-bold ml-2 italic">*Minimal Top Up Rp 10.000</p>
+            </div>
+            <div class="space-y-3">
+                <div onclick="executeTopup('QRIS')" class="p-5 bg-gray-50 border-2 border-transparent hover:border-red-500 rounded-2xl cursor-pointer flex items-center transition group shadow-sm">
+                    <span class="text-3xl mr-4 group-hover:scale-110 transition">📸</span>
+                    <div>
+                        <p class="font-black text-xs uppercase">Metode QRIS</p>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase">Proses Instan & Otomatis</p>
+                    </div>
+                </div>
+                <div onclick="executeTopup('ALFA')" class="p-5 bg-gray-50 border-2 border-transparent hover:border-red-500 rounded-2xl cursor-pointer flex items-center transition group shadow-sm">
+                    <span class="text-3xl mr-4 group-hover:scale-110 transition">🏪</span>
+                    <div>
+                        <p class="font-black text-xs uppercase">Alfamart / Indomaret</p>
+                        <p class="text-[9px] text-gray-400 font-bold uppercase">Bayar Melalui Kasir</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeModal('topupChoiceModal')" class="w-full mt-6 py-2 text-gray-400 font-black text-[9px] uppercase tracking-[0.2em]">Close</button>
+        </div>
+    </div>
+
+    <div id="pinModal" class="fixed inset-0 modal-bg z-[400] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-[40px] p-10 shadow-2xl text-center">
+            <h3 class="text-xl font-black mb-8 uppercase tracking-widest text-gray-800">Security PIN</h3>
+            
+            <div class="flex justify-center space-x-4 mb-10">
+                <div class="pin-dot" id="dot-0"></div>
+                <div class="pin-dot" id="dot-1"></div>
+                <div class="pin-dot" id="dot-2"></div>
+                <div class="pin-dot" id="dot-3"></div>
+                <div class="pin-dot" id="dot-4"></div>
+                <div class="pin-dot" id="dot-5"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 mx-auto">
+                <button onclick="pressKey(1)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">1</button>
+                <button onclick="pressKey(2)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">2</button>
+                <button onclick="pressKey(3)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">3</button>
+                <button onclick="pressKey(4)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">4</button>
+                <button onclick="pressKey(5)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">5</button>
+                <button onclick="pressKey(6)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">6</button>
+                <button onclick="pressKey(7)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">7</button>
+                <button onclick="pressKey(8)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">8</button>
+                <button onclick="pressKey(9)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">9</button>
+                <button onclick="pressKey('C')" class="w-14 h-14 font-black text-red-600 text-sm">CLR</button>
+                <button onclick="pressKey(0)" class="w-14 h-14 rounded-full border-2 border-gray-100 font-black text-xl hover:bg-red-50 hover:border-red-500 transition active:scale-90">0</button>
+                <button onclick="pressKey('B')" class="w-14 h-14 font-black text-gray-400 text-sm">DEL</button>
+            </div>
+            <button onclick="closeModal('pinModal')" class="mt-8 text-[9px] text-gray-300 font-black uppercase tracking-widest">Forgot PIN?</button>
+        </div>
+    </div>
+
+    <script>
+
+        const menuData = [
+            { id: 1, name: "Soto Ayam Lamongan", price: 20000, img: "img/Soto.jpeg", cat: "M" },
+            { id: 2, name: "Pecel Madiun Special", price: 15000, img: "img/Pecel.jpg", cat: "M" },
+            { id: 3, name: "Nasi Goreng Special", price: 25000, img: "img/Nasi.jpg", cat: "M" },
+            { id: 4, name: "Ayam Bakar Madu", price: 28000, img: "img/madu.jpg", cat: "M" },
+            { id: 5, name: "Bakso Granat Pedas", price: 18000, img: "img/baso.jpg", cat: "M" },
+            { id: 6, name: "Mie Ayam Jamur", price: 15000, img: "img/ayam.jpg", cat: "M" },
+            { id: 7, name: "Sate Ayam (10 Tusuk)", price: 22000, img: "img/sate.jpg", cat: "M" },
+            { id: 8, name: "Es Jeruk Peras Segar", price: 8000, img: "img/jeruk.jpg", cat: "D" },
+            { id: 9, name: "Es Teh Manis", price: 5000, img: "img/teh.jpg", cat: "D" },
+            { id: 10, name: "Es Kopi Susu Aren", price: 12000, img: "img/ko.jpg", cat: "D" },
+            { id: 11, name: "Matcha Latte", price: 18000, img: "img/Ma.jpg", cat: "D" },
+            { id: 12, name: "Es Milo Kepal", price: 10000, img: "img/millo.jpg", cat: "D" }
+        ];
+
+        // 3. APP STATES
+        let currentUser = null;
+        let saldo = 150000;
+        let cart = [];
+        let orders = [];
+        let pinInput = "";
+        let pendingTopup = 0;
+        let isQrisCheckout = false;
+        let tempFood = { name: "", price: 0, qty: 1 };
+        const CORRECT_PIN = "123321";
+
+        // 4. RENDER MENU ON LOAD
+        function initMenu() {
+            const container = document.getElementById('fullMenuList');
+            container.innerHTML = menuData.map(item => `
+                <div class="glass-card p-3 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="relative overflow-hidden rounded-2xl mb-3 h-28">
+                        <img src="${item.img}" class="w-full h-full object-cover">
+                        <div class="absolute top-2 right-2 bg-red-600 text-white text-[8px] font-black px-2 py-1 rounded-full shadow-lg uppercase">
+                            ${item.cat === 'M' ? 'Food' : 'Drink'}
+                        </div>
+                    </div>
+                    <h3 class="text-[10px] font-black uppercase text-gray-800 truncate mb-1 px-1">${item.name}</h3>
+                    <p class="text-red-600 font-black text-xs px-1 mb-3">Rp ${item.price.toLocaleString()}</p>
+                    <button onclick="openQtyModal('${item.name}', ${item.price})" class="w-full bg-red-600 text-white py-2 rounded-xl text-[9px] font-black uppercase shadow-md hover:bg-red-700 transition">Add Order</button>
+                </div>
+            `).join('');
+        }
+
+        // 5. CORE FUNCTIONS (LOGIN, NAV, MODALS)
+       // Logika Login Bebas: Apa pun inputnya, langsung masuk.
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    // Ambil nama dari email (opsional, biar keren saja)
+    const emailValue = document.getElementById('emailInput').value;
+    const nickname = emailValue.split[0] || "Guest";
+    
+    // Set user aktif secara otomatis
+    currentUser = { nama: nickname };
+    document.getElementById('userNameDisplay').innerText = nickname;
+
+    // Tampilkan Loader lalu pindah ke Home
+    const loader = document.getElementById('loader');
+    loader.style.display = 'flex';
+    
+    setTimeout(() => {
+        document.getElementById('login').classList.add('hidden-section');
+        document.getElementById('mainNav').classList.remove('hidden-section');
+        document.getElementById('homeAfterLogin').classList.remove('hidden-section');
+        loader.style.display = 'none';
+        
+        alert("Selamat Datang, " + nickname + "!");
+    }, 1000);
+});
+
+        function showSection(id) {
+            const loader = document.getElementById('loader');
+            loader.style.display = 'flex';
+            setTimeout(() => {
+                document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden-section'));
+                document.getElementById(id).classList.remove('hidden-section');
+                updateCartUI();
+                updateWalletUI();
+                loader.style.display = 'none';
+                window.scrollTo(0,0);
+            }, 600);
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // 6. CART & QTY SYSTEM (NEW: DIRECT CHECKOUT)
+        function openQtyModal(name, price) {
+            tempFood = { name: name, price: price, qty: 1 };
+            document.getElementById('qtyFoodName').innerText = name;
+            document.getElementById('qtyFoodPrice').innerText = `Rp ${price.toLocaleString()}`;
+            document.getElementById('qtyNumber').innerText = "1";
+            document.getElementById('qtyModal').classList.remove('hidden');
+        }
+
+        function changeQty(delta) {
+            tempFood.qty = Math.max(1, tempFood.qty + delta);
+            document.getElementById('qtyNumber').innerText = tempFood.qty;
+            vibrate(20);
+        }
+
+        function confirmAddToCart(isDirect = false) {
+            const existing = cart.find(i => i.name === tempFood.name);
+            if (existing) existing.qty += tempFood.qty;
+            else cart.push({ ...tempFood });
+            
+            closeModal('qtyModal');
+            vibrate(50);
+            
+            if (isDirect) {
+                showSection('cart');
+            } else {
+                updateCartUI();
+                alert(`✅ ${tempFood.name} berhasil ditambahkan!`);
+            }
+        }
+
+        // 7. PAYMENT & CHECKOUT (RESTORED FULL)
+       function handleCheckout(method) {
+    if (cart.length === 0) return alert("❌ Keranjang kamu kosong!");
+    const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+
+    if (method === 'SALDO') {
+        if (total > saldo) return alert("❌ Saldo tidak cukup!");
+        
+        // LANGSUNG PROSES, TANDA PIN:
+        if(confirm("Konfirmasi pembayaran sebesar Rp " + total.toLocaleString() + "?")) {
+            completeOrder(false); // Fungsi ini akan memotong saldo & mengosongkan keranjang
+        }
+    } else if (method === 'QRIS') {
+        isQrisCheckout = true;
+        document.getElementById('qrisImageModal').classList.remove('hidden');
+    } else {
+        if(confirm("Pesanan akan dibayar di tempat (COD). Lanjutkan?")) completeOrder(false);
+    }
+}
+
+        function confirmQrisPayment() {
+            if (pendingTopup > 0) {
+                saldo += pendingTopup;
+                alert(`✅ Berhasil! Saldo Rp ${pendingTopup.toLocaleString()} ditambahkan.`);
+                pendingTopup = 0;
+            } else if (isQrisCheckout) {
+                completeOrder(false);
+                isQrisCheckout = false;
+            }
+            closeModal('qrisImageModal');
+            updateWalletUI();
+        }
+
+        function completeOrder(isDeducted) {
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            if (isDeducted) saldo -= total;
+
+            orders.unshift({
+                id: "KD-" + Math.floor(1000 + Math.random() * 9000),
+                items: [...cart],
+                total: total,
+                date: new Date().toLocaleTimeString(),
+                method: isDeducted ? "Ka-Pay" : "Other"
+            });
+
+            cart = [];
+            updateCartUI();
+            updateWalletUI();
+            updateHistoryUI();
+            vibrate([100, 50, 100]);
+            alert("🚀 Pesanan Sukses Terkirim!");
+            showSection('orders');
+        }
+
+        // 8. WALLET & TOPUP (RESTORED FULL)
+        function updateWalletUI() {
+            document.getElementById('saldoDisplay').innerText = `Rp ${saldo.toLocaleString()}`;
+            const totalSpent = orders.reduce((s, o) => s + o.total, 0);
+            const itemsCount = orders.reduce((s, o) => s + o.items.reduce((s2, i) => s2 + i.qty, 0), 0);
+            
+            document.getElementById('statsTotal').innerText = `Rp ${totalSpent.toLocaleString()}`;
+            document.getElementById('statsItems').innerText = itemsCount;
+            
+            const btn = document.getElementById('checkoutSaldoDisplay');
+            if(btn) btn.innerText = `Balance: Rp ${saldo.toLocaleString()}`;
+        }
+
+        function openTopupChoice() { document.getElementById('topupChoiceModal').classList.remove('hidden'); }
+
+        function executeTopup(method) {
+            const val = parseInt(document.getElementById('topupAmountInput').value);
+            if (!val || val < 10000) return alert("Min. Top Up Rp 10.000");
+            
+            closeModal('topupChoiceModal');
+            if (method === 'QRIS') {
+                pendingTopup = val;
+                isQrisCheckout = false;
+                document.getElementById('qrisImageModal').classList.remove('hidden');
+            } else {
+                alert(`🏪 Silakan tunjukkan ID: #00293 ke Kasir ${method} terdekat.`);
+                // Simulasi
+                setTimeout(() => {
+                    if(confirm("Admin: Pembayaran Berhasil Dikonfirmasi?")) {
+                        saldo += val; updateWalletUI();
+                    }
+                }, 1000);
+            }
+        }
+
+        // 9. UI UPDATES (CART & HISTORY)
+        function updateCartUI() {
+            const badge = document.getElementById('cartBadge');
+            const list = document.getElementById('cartItems');
+            const totalDisplay = document.getElementById('totalPrice');
+            
+            badge.innerText = cart.reduce((s, i) => s + i.qty, 0);
+            
+            if (cart.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 opacity-20"><span class="text-6xl">🛒</span><p class="font-black uppercase text-[10px] mt-4">Belum ada pesanan</p></div>`;
+                totalDisplay.innerText = "Rp 0";
+                return;
+            }
+
+            let total = 0;
+            list.innerHTML = cart.map((item, idx) => {
+                total += (item.price * item.qty);
+                return `
+                    <div class="flex justify-between items-center bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                        <div>
+                            <p class="font-black text-xs uppercase text-gray-800">${item.name}</p>
+                            <p class="text-[10px] text-gray-400 font-bold">${item.qty} x Rp ${item.price.toLocaleString()}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <p class="font-black text-red-600 text-sm">Rp ${(item.price * item.qty).toLocaleString()}</p>
+                            <button onclick="removeFromCart(${idx})" class="text-gray-300 hover:text-red-500">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            totalDisplay.innerText = `Rp ${total.toLocaleString()}`;
+        }
+
+        function removeFromCart(i) { cart.splice(i, 1); updateCartUI(); }
+
+        function updateHistoryUI() {
+            const hist = document.getElementById('orderHistory');
+            if (orders.length === 0) {
+                hist.innerHTML = `<p class="text-center text-gray-300 py-10 font-bold uppercase text-[10px]">Belum ada riwayat</p>`;
+                return;
+            }
+            hist.innerHTML = orders.map(o => `
+                <div class="p-5 bg-white border-2 border-gray-50 rounded-[28px] shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-red-50 text-red-600 px-4 py-1 font-black text-[8px] rounded-bl-2xl uppercase italic">${o.method}</div>
+                    <p class="text-[9px] font-black text-gray-300 uppercase mb-2">Ref: ${o.id} • ${o.date}</p>
+                    <p class="text-[11px] font-black text-gray-700">${o.items.map(i => i.name + ' (' + i.qty + ')').join(', ')}</p>
+                    <div class="mt-3 pt-3 border-t border-dashed flex justify-between items-center">
+                        <span class="text-[8px] font-black text-green-500 uppercase">Status: Sukses</span>
+                        <span class="text-sm font-black text-red-600">Rp ${o.total.toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 10. SECURITY PIN LOGIC
+        function pressKey(num) {
+            if (num === 'C') pinInput = "";
+            else if (num === 'B') pinInput = pinInput.slice(0, -1);
+            else if (pinInput.length < 6) { pinInput += num; vibrate(15); }
+
+            updatePinDots();
+
+            if (pinInput.length === 6) {
+                if (pinInput === CORRECT_PIN) {
+                    closeModal('pinModal');
+                    completeOrder(true);
+                } else {
+                    vibrate([100, 50, 100]);
+                    alert("⚠️ PIN Salah!");
+                    pinInput = "";
+                    updatePinDots();
+                }
+            }
+        }
+        function updatePinDots() {
+            for(let i=0; i<6; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i < pinInput.length) dot.classList.add('filled');
+                else dot.classList.remove('filled');
+            }
+        }
+
+        // 11. CHAT & TABS
+        function switchTab(t) {
+            document.getElementById('tabReviews').classList.toggle('hidden', t === 'chat');
+            document.getElementById('tabChat').classList.toggle('hidden', t === 'reviews');
+            document.getElementById('btnTabReviews').classList.toggle('bg-white', t === 'reviews');
+            document.getElementById('btnTabReviews').classList.toggle('text-gray-400', t !== 'reviews');
+            document.getElementById('btnTabChat').classList.toggle('bg-white', t === 'chat');
+            document.getElementById('btnTabChat').classList.toggle('text-gray-400', t !== 'chat');
+        }
+
+        function sendMessage() {
+            const inp = document.getElementById('chatInput');
+            if (inp.value.trim()) {
+                const box = document.getElementById('chatBox');
+                box.innerHTML += `
+                    <div class="bg-red-600 text-white p-3 rounded-2xl rounded-br-none self-end max-w-[80%] shadow-md">
+                        <p class="text-xs font-medium">${inp.value}</p>
+                    </div>
+                `;
+                inp.value = "";
+                box.scrollTop = box.scrollHeight;
+                vibrate(30);
+            }
+        }
+
+        function vibrate(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+        function logout() { if(confirm("Keluar dari aplikasi?")) location.reload(); }
+
+        // Start App
+        initMenu();
+    </script>
+</body>
+</html>
